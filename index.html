@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Classroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #f0f4f8;
+      --fg:       #1a2332;
+      --card:     #ffffff;
+      --card-fg:  #1a2332;
+      --primary:  #2563eb;
+      --primary-fg: #ffffff;
+      --border:   #dde3ed;
+      --muted:    #7a8699;
+      --radius:   0.75rem;
+      --transition: 0.45s ease;
+    }
+
+    /* ── Themes ─────────────────────────────────────────── */
+    body.theme-ocean   { --bg:#e8f6fb; --fg:#0d3340; --primary:#0891b2; --border:#b6dce8; --muted:#4d8ea0; }
+    body.theme-forest  { --bg:#eaf5ec; --fg:#0f2d15; --primary:#2d8a4e; --border:#b3d9be; --muted:#4a7d57; }
+    body.theme-sunset  { --bg:#fdf3eb; --fg:#3d1a0a; --primary:#ea6d20; --border:#f0cba8; --muted:#9a5a30; }
+    body.theme-midnight{ --bg:#111827; --fg:#e2e8f0; --card:#1e2a3a; --card-fg:#e2e8f0; --primary:#6b8cdb; --border:#2d3f55; --muted:#7a8eaa; }
+    body.theme-rose    { --bg:#fdf0f4; --fg:#3d0f20; --primary:#d9527a; --border:#f0b8c8; --muted:#9a4560; }
+    body.theme-slate   { --bg:#f2f4f7; --fg:#1e2532; --primary:#5b6e8c; --border:#cdd3dd; --muted:#6b7a90; }
+
+    /* ── Base ────────────────────────────────────────────── */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      transition: background var(--transition), color var(--transition);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ── Settings sidebar ────────────────────────────────── */
+    #sidebar {
+      width: 0;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      transition: width 0.35s cubic-bezier(.4,0,.2,1), opacity 0.3s ease;
+      opacity: 0;
+      box-shadow: 2px 0 16px rgba(0,0,0,.07);
+      z-index: 20;
+    }
+    #sidebar.open {
+      width: 300px;
+      opacity: 1;
+    }
+    #sidebar-inner {
+      width: 300px;
+      padding: 1.5rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sidebar-header h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover { background: var(--border); color: var(--fg); }
+
+    .field { display: flex; flex-direction: column; gap: 0.4rem; }
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+    .field input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 2px);
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      font-family: inherit;
+      color: var(--fg);
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+    }
+
+    .theme-label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+      margin-bottom: 0.25rem;
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+    .theme-btn {
+      background: none;
+      border: 2px solid transparent;
+      border-radius: var(--radius);
+      padding: 0.5rem 0.25rem 0.4rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background 0.15s, border-color 0.15s;
+      font-family: inherit;
+    }
+    .theme-btn:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+    .theme-btn.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 10%, transparent);
+    }
+    .theme-swatch {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    }
+    .theme-btn span {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .swatch-ocean    { background: #0891b2; }
+    .swatch-forest   { background: #2d8a4e; }
+    .swatch-sunset   { background: #ea6d20; }
+    .swatch-midnight { background: #1e2a3a; border: 1px solid #4a5a6e; }
+    .swatch-rose     { background: #d9527a; }
+    .swatch-slate    { background: #5b6e8c; }
+
+    .sidebar-hint {
+      margin-top: auto;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ── Main area ───────────────────────────────────────── */
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    header {
+      height: 3.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 70%, transparent);
+      backdrop-filter: blur(8px);
+      flex-shrink: 0;
+      transition: background var(--transition), border-color var(--transition);
+      gap: 1rem;
+    }
+    .header-left { display: flex; align-items: center; gap: 0.75rem; }
+    #page-heading {
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+    .open-link {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--fg);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 0.35rem 0.9rem;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .open-link:hover { background: var(--border); }
+
+    main {
+      flex: 1;
+      padding: 1.5rem;
+      overflow: hidden;
+    }
+    .iframe-wrap {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--card);
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 1px 6px rgba(0,0,0,.06);
+      transition: background var(--transition), border-color var(--transition);
+    }
+    iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      background: var(--card);
+      transition: background var(--transition);
+    }
+    .fallback-icon {
+      width: 4.5rem;
+      height: 4.5rem;
+      border-radius: 1.25rem;
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+    }
+    .fallback-icon svg { width: 2.25rem; height: 2.25rem; color: var(--primary); }
+    .fallback h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+      letter-spacing: -0.02em;
+      color: var(--card-fg);
+    }
+    .fallback p {
+      font-size: 0.875rem;
+      color: var(--muted);
+      max-width: 26rem;
+      line-height: 1.65;
+      margin-bottom: 2rem;
+    }
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--primary);
+      color: var(--primary-fg);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.65rem 1.6rem;
+      border-radius: 99px;
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 35%, transparent);
+      transition: filter 0.15s, transform 0.15s, box-shadow 0.15s;
+    }
+    .cta:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 40%, transparent); }
+    .cta:active { transform: translateY(0); filter: brightness(.97); }
+  </style>
+</head>
+<body class="theme-slate">
+
+  <!-- Settings sidebar -->
+  <div id="sidebar">
+    <div id="sidebar-inner">
+      <div class="sidebar-header">
+        <h2>Portal Settings</h2>
+        <button class="icon-btn" id="close-btn" title="Close settings">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="field">
+        <label for="input-title">Browser Tab Title</label>
+        <input id="input-title" type="text" placeholder="e.g. Ms. Johnson's Class" />
+      </div>
+
+      <div class="field">
+        <label for="input-label">Header Label</label>
+        <input id="input-label" type="text" placeholder="e.g. Biology — Period 3" />
+      </div>
+
+      <div>
+        <p class="theme-label">Theme Color</p>
+        <div class="theme-grid">
+          <button class="theme-btn" data-theme="ocean">
+            <div class="theme-swatch swatch-ocean"></div>
+            <span>Ocean</span>
+          </button>
+          <button class="theme-btn" data-theme="forest">
+            <div class="theme-swatch swatch-forest"></div>
+            <span>Forest</span>
+          </button>
+          <button class="theme-btn" data-theme="sunset">
+            <div class="theme-swatch swatch-sunset"></div>
+            <span>Sunset</span>
+          </button>
+          <button class="theme-btn" data-theme="midnight">
+            <div class="theme-swatch swatch-midnight"></div>
+            <span>Midnight</span>
+          </button>
+          <button class="theme-btn" data-theme="rose">
+            <div class="theme-swatch swatch-rose"></div>
+            <span>Rose</span>
+          </button>
+          <button class="theme-btn" data-theme="slate">
+            <div class="theme-swatch swatch-slate"></div>
+            <span>Slate</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="sidebar-hint">Changes save automatically</p>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div id="main">
+    <header>
+      <div class="header-left">
+        <button class="icon-btn" id="open-btn" title="Open settings">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+        </button>
+        <span id="page-heading">Welcome Back</span>
+      </div>
+      <a id="header-link" href="https://classroom.google.com/h" target="_blank" rel="noopener noreferrer" class="open-link">
+        Open Full Classroom
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+    </header>
+
+    <main>
+      <div class="iframe-wrap">
+        <iframe
+          src="https://classroom.google.com/h"
+          sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
+          title="Google Classroom"
+        ></iframe>
+        <div class="fallback">
+          <div class="fallback-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <h2>Connect to Classroom</h2>
+          <p>Google protects Classroom for your security. To access your courses, assignments, and grades, please open it directly in a secure tab.</p>
+          <a href="https://classroom.google.com/h" target="_blank" rel="noopener noreferrer" class="cta">
+            Open Google Classroom
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    // ── State ──────────────────────────────────────────────
+    const defaults = { title: "My Classroom", label: "Welcome Back", theme: "slate" };
+
+    function load(key) {
+      return localStorage.getItem("portal-" + key) ?? defaults[key];
+    }
+    function save(key, val) {
+      localStorage.setItem("portal-" + key, val);
+    }
+
+    let state = {
+      title: load("title"),
+      label: load("label"),
+      theme: load("theme"),
+    };
+
+    // ── Apply state ────────────────────────────────────────
+    function applyTitle(val) {
+      document.title = val || "Classroom Portal";
+    }
+    function applyLabel(val) {
+      $("page-heading").textContent = val || defaults.label;
+    }
+    function applyTheme(val) {
+      document.body.className = "theme-" + val;
+      document.querySelectorAll(".theme-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.theme === val);
+      });
+    }
+
+    function applyAll() {
+      applyTitle(state.title);
+      applyLabel(state.label);
+      applyTheme(state.theme);
+      $("input-title").value = state.title;
+      $("input-label").value = state.label;
+    }
+
+    applyAll();
+
+    // ── Inputs ─────────────────────────────────────────────
+    $("input-title").addEventListener("input", e => {
+      state.title = e.target.value;
+      save("title", state.title);
+      applyTitle(state.title);
+    });
+
+    $("input-label").addEventListener("input", e => {
+      state.label = e.target.value;
+      save("label", state.label);
+      applyLabel(state.label);
+    });
+
+    document.querySelectorAll(".theme-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.theme = btn.dataset.theme;
+        save("theme", state.theme);
+        applyTheme(state.theme);
+      });
+    });
+
+    // ── Sidebar toggle ─────────────────────────────────────
+    $("open-btn").addEventListener("click", () => {
+      $("sidebar").classList.add("open");
+    });
+    $("close-btn").addEventListener("click", () => {
+      $("sidebar").classList.remove("open");
+    });
+  </script>
+</body>
+</html>
