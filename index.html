@@ -1,462 +1,961 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Classroom</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google E-X - Hub</title>
+    <!-- Fontes -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ================= VARIÁVEIS DO TEMA GEEKIE ULTRA ================= */
+        :root {
+            --primary: #00ff88;
+            --primary-glow: rgba(0, 255, 136, 0.4);
+            --secondary: #FF006E;
+            --secondary-glow: rgba(255, 0, 110, 0.4);
+            --accent: #00d4ff;
+            
+            --bg-base: #0a0e17;
+            --bg-glass: rgba(16, 22, 38, 0.7);
+            --bg-glass-light: rgba(255, 255, 255, 0.05);
+            
+            --text-main: #f0f4f8;
+            --text-muted: #a0aec0;
+            --border: rgba(255, 255, 255, 0.1);
+            
+            --sidebar-width: 400px;
+        }
 
-    :root {
-      --bg:       #f0f4f8;
-      --fg:       #1a2332;
-      --card:     #ffffff;
-      --card-fg:  #1a2332;
-      --primary:  #2563eb;
-      --primary-fg: #ffffff;
-      --border:   #dde3ed;
-      --muted:    #7a8699;
-      --radius:   0.75rem;
-      --transition: 0.45s ease;
-    }
+        /* ================= RESET E SCROLLBAR ================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
 
-    /* ── Themes ─────────────────────────────────────────── */
-    body.theme-ocean   { --bg:#e8f6fb; --fg:#0d3340; --primary:#0891b2; --border:#b6dce8; --muted:#4d8ea0; }
-    body.theme-forest  { --bg:#eaf5ec; --fg:#0f2d15; --primary:#2d8a4e; --border:#b3d9be; --muted:#4a7d57; }
-    body.theme-sunset  { --bg:#fdf3eb; --fg:#3d1a0a; --primary:#ea6d20; --border:#f0cba8; --muted:#9a5a30; }
-    body.theme-midnight{ --bg:#111827; --fg:#e2e8f0; --card:#1e2a3a; --card-fg:#e2e8f0; --primary:#6b8cdb; --border:#2d3f55; --muted:#7a8eaa; }
-    body.theme-rose    { --bg:#fdf0f4; --fg:#3d0f20; --primary:#d9527a; --border:#f0b8c8; --muted:#9a4560; }
-    body.theme-slate   { --bg:#f2f4f7; --fg:#1e2532; --primary:#5b6e8c; --border:#cdd3dd; --muted:#6b7a90; }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-base);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
 
-    /* ── Base ────────────────────────────────────────────── */
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--fg);
-      transition: background var(--transition), color var(--transition);
-      height: 100vh;
-      display: flex;
-      overflow: hidden;
-    }
+        /* ================= LAYOUT PRINCIPAL ================= */
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(123, 44, 191, 0.15), transparent 35%), 
+                radial-gradient(circle at 85% 30%, rgba(0, 212, 255, 0.15), transparent 35%);
+        }
 
-    /* ── Settings sidebar ────────────────────────────────── */
-    #sidebar {
-      width: 0;
-      overflow: hidden;
-      flex-shrink: 0;
-      background: var(--card);
-      border-right: 1px solid var(--border);
-      transition: width 0.35s cubic-bezier(.4,0,.2,1), opacity 0.3s ease;
-      opacity: 0;
-      box-shadow: 2px 0 16px rgba(0,0,0,.07);
-      z-index: 20;
-    }
-    #sidebar.open {
-      width: 300px;
-      opacity: 1;
-    }
-    #sidebar-inner {
-      width: 300px;
-      padding: 1.5rem;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 1.75rem;
-    }
-    .sidebar-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .sidebar-header h2 {
-      font-size: 1.05rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-    .icon-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 2rem;
-      height: 2rem;
-      border-radius: 50%;
-      transition: background 0.15s, color 0.15s;
-    }
-    .icon-btn:hover { background: var(--border); color: var(--fg); }
+        .topbar {
+            height: 60px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 10;
+        }
 
-    .field { display: flex; flex-direction: column; gap: 0.4rem; }
-    .field label {
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--muted);
-      letter-spacing: 0.01em;
-    }
-    .field input {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: calc(var(--radius) - 2px);
-      padding: 0.5rem 0.75rem;
-      font-size: 0.875rem;
-      font-family: inherit;
-      color: var(--fg);
-      width: 100%;
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .field input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
-    }
+        .brand {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
 
-    .theme-label {
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--muted);
-      letter-spacing: 0.01em;
-      margin-bottom: 0.25rem;
-    }
-    .theme-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.6rem;
-    }
-    .theme-btn {
-      background: none;
-      border: 2px solid transparent;
-      border-radius: var(--radius);
-      padding: 0.5rem 0.25rem 0.4rem;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.35rem;
-      transition: background 0.15s, border-color 0.15s;
-      font-family: inherit;
-    }
-    .theme-btn:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); }
-    .theme-btn.active {
-      border-color: var(--primary);
-      background: color-mix(in srgb, var(--primary) 10%, transparent);
-    }
-    .theme-swatch {
-      width: 2rem;
-      height: 2rem;
-      border-radius: 50%;
-      box-shadow: 0 1px 4px rgba(0,0,0,.15);
-    }
-    .theme-btn span {
-      font-size: 0.7rem;
-      font-weight: 500;
-      color: var(--muted);
-    }
-    .swatch-ocean    { background: #0891b2; }
-    .swatch-forest   { background: #2d8a4e; }
-    .swatch-sunset   { background: #ea6d20; }
-    .swatch-midnight { background: #1e2a3a; border: 1px solid #4a5a6e; }
-    .swatch-rose     { background: #d9527a; }
-    .swatch-slate    { background: #5b6e8c; }
+        .content-area {
+            flex: 1;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            transition: padding-right 0.3s ease;
+        }
 
-    .sidebar-hint {
-      margin-top: auto;
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-align: center;
-    }
+        /* ================= BARRA DE ESTATÍSTICAS ================= */
+        .stats-bar {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-size: 0.95rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-    /* ── Main area ───────────────────────────────────────── */
-    #main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
-    }
+        .stat-item i.fa-star { color: var(--accent); text-shadow: 0 0 8px rgba(0, 212, 255, 0.5); }
+        .stat-item i.fa-bolt { color: var(--primary); text-shadow: 0 0 8px var(--primary-glow); }
+        .stat-item i.fa-coins { color: #ffd700; text-shadow: 0 0 8px rgba(255, 215, 0, 0.5); }
+        
+        .timer-pulse i { 
+            animation: clockPulse 1s infinite; 
+            color: var(--secondary); 
+        }
 
-    header {
-      height: 3.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 1.5rem;
-      border-bottom: 1px solid var(--border);
-      background: color-mix(in srgb, var(--bg) 70%, transparent);
-      backdrop-filter: blur(8px);
-      flex-shrink: 0;
-      transition: background var(--transition), border-color var(--transition);
-      gap: 1rem;
-    }
-    .header-left { display: flex; align-items: center; gap: 0.75rem; }
-    #page-heading {
-      font-size: 1rem;
-      font-weight: 500;
-      letter-spacing: -0.01em;
-    }
-    .open-link {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--fg);
-      text-decoration: none;
-      border: 1px solid var(--border);
-      border-radius: 99px;
-      padding: 0.35rem 0.9rem;
-      transition: background 0.15s, border-color 0.15s;
-      white-space: nowrap;
-    }
-    .open-link:hover { background: var(--border); }
+        @keyframes clockPulse { 
+            0% { transform: scale(1); opacity: 1; } 
+            50% { transform: scale(1.1); opacity: 0.6; } 
+            100% { transform: scale(1); opacity: 1; } 
+        }
 
-    main {
-      flex: 1;
-      padding: 1.5rem;
-      overflow: hidden;
-    }
-    .iframe-wrap {
-      width: 100%;
-      height: 100%;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      background: var(--card);
-      overflow: hidden;
-      position: relative;
-      box-shadow: 0 1px 6px rgba(0,0,0,.06);
-      transition: background var(--transition), border-color var(--transition);
-    }
-    iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: none;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .fallback {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 2rem;
-      background: var(--card);
-      transition: background var(--transition);
-    }
-    .fallback-icon {
-      width: 4.5rem;
-      height: 4.5rem;
-      border-radius: 1.25rem;
-      background: color-mix(in srgb, var(--primary) 12%, transparent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 1.25rem;
-    }
-    .fallback-icon svg { width: 2.25rem; height: 2.25rem; color: var(--primary); }
-    .fallback h2 {
-      font-size: 1.35rem;
-      font-weight: 600;
-      margin-bottom: 0.6rem;
-      letter-spacing: -0.02em;
-      color: var(--card-fg);
-    }
-    .fallback p {
-      font-size: 0.875rem;
-      color: var(--muted);
-      max-width: 26rem;
-      line-height: 1.65;
-      margin-bottom: 2rem;
-    }
-    .cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      background: var(--primary);
-      color: var(--primary-fg);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 500;
-      padding: 0.65rem 1.6rem;
-      border-radius: 99px;
-      box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 35%, transparent);
-      transition: filter 0.15s, transform 0.15s, box-shadow 0.15s;
-    }
-    .cta:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 40%, transparent); }
-    .cta:active { transform: translateY(0); filter: brightness(.97); }
-  </style>
+        /* Container do Iframe (Efeito Neon) */
+        .iframe-container {
+            flex: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fff;
+            position: relative;
+            border: 2px solid var(--accent);
+            animation: neonPulseBase 3s ease-in-out infinite;
+        }
+
+        @keyframes neonPulseBase { 
+            0%, 100% { box-shadow: 0 0 10px var(--accent), 0 0 20px rgba(0, 212, 255, 0.2); } 
+            50% { box-shadow: 0 0 20px var(--accent), 0 0 40px rgba(0, 212, 255, 0.4); } 
+        }
+
+        .iframe-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* ================= BOTÃO FLUTUANTE (FAB) ================= */
+        .fab-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--bg-glass);
+            border: 2px solid var(--secondary);
+            color: #fff;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            animation: neonPulseFab 2s infinite;
+        }
+
+        .fab-btn:hover {
+            transform: scale(1.1);
+        }
+
+        @keyframes neonPulseFab {
+            0%, 100% { box-shadow: 0 0 15px var(--secondary), 0 0 30px var(--secondary-glow); }
+            50% { box-shadow: 0 0 25px #FF77B8, 0 0 50px rgba(255,119,184,0.6); }
+        }
+
+        /* ================= BARRA LATERAL (SIDEBAR) ================= */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: calc(var(--sidebar-width) * -1);
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: rgba(10, 14, 23, 0.85);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid var(--border);
+            box-shadow: -5px 0 30px rgba(0,0,0,0.5);
+            z-index: 90;
+            transition: right 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.open {
+            right: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-sidebar {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close-sidebar:hover { color: var(--secondary); }
+
+        /* Abas da Sidebar */
+        .sidebar-nav {
+            display: flex;
+            overflow-x: auto;
+            padding: 10px;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .sidebar-nav::-webkit-scrollbar { height: 4px; }
+
+        .tab-btn {
+            background: var(--bg-glass-light);
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover { background: rgba(255,255,255,0.1); }
+        
+        .tab-btn.active {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .sidebar-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        .tab-pane.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ================= ESTILOS DAS FERRAMENTAS INTERNAS ================= */
+        
+        /* Bloco de Notas */
+        textarea.notepad {
+            width: 100%;
+            height: 300px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-main);
+            padding: 15px;
+            resize: none;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        textarea.notepad:focus { border-color: var(--primary); }
+
+        /* Calculadora */
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+        }
+        .calc-display {
+            grid-column: span 4;
+            background: #000;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: right;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.5rem;
+            color: var(--primary);
+            border: 1px solid var(--border);
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .calc-btn {
+            background: var(--bg-glass-light);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 15px 0;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .calc-btn:hover { background: rgba(255,255,255,0.1); }
+        .calc-btn.op { color: var(--secondary); font-weight: bold; }
+        .calc-btn.eq { background: rgba(0, 255, 136, 0.2); border-color: var(--primary); color: var(--primary); }
+        .calc-btn.clear { color: #ff4757; }
+
+        /* Lojas (Cards genéricos) */
+        .store-grid { display: grid; gap: 15px; }
+        .store-card {
+            background: var(--bg-glass-light);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .store-info h4 { font-size: 0.95rem; margin-bottom: 5px; }
+        .store-info p { font-size: 0.8rem; color: var(--text-muted); }
+        .btn-buy {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 5px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+        .btn-buy:hover { background: var(--primary); color: #000; }
+
+        /* Meta Diária & Progresso */
+        .progress-box {
+            background: var(--bg-glass-light);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .progress-bar-bg {
+            width: 100%;
+            height: 12px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--primary));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        .btn-action {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        .btn-action:hover { background: var(--accent); color: #000; box-shadow: 0 0 15px var(--accent); }
+
+        /* Caracteres Úteis */
+        .char-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+        .char-btn {
+            background: var(--bg-glass-light);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 15px 0;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .char-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Notificação (Message Box em vez de Alert) */
+        .notification {
+            position: fixed;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: bottom 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(0,255,136,0.3);
+        }
+        .notification.show { bottom: 30px; }
+
+        /* Dev Log */
+        .log-item {
+            background: var(--bg-glass-light);
+            border-left: 3px solid var(--primary);
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            border-radius: 4px 8px 8px 4px;
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .log-version {
+            color: var(--primary);
+            font-weight: bold;
+            font-family: 'Fira Code', monospace;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .log-date {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: normal;
+        }
+        .log-desc {
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            :root { --sidebar-width: 100%; }
+            .stats-bar { flex-direction: column; gap: 10px; }
+        }
+    </style>
 </head>
-<body class="theme-slate">
+<body>
 
-  <!-- Settings sidebar -->
-  <div id="sidebar">
-    <div id="sidebar-inner">
-      <div class="sidebar-header">
-        <h2>Portal Settings</h2>
-        <button class="icon-btn" id="close-btn" title="Close settings">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
-      <div class="field">
-        <label for="input-title">Browser Tab Title</label>
-        <input id="input-title" type="text" placeholder="e.g. Ms. Johnson's Class" />
-      </div>
-
-      <div class="field">
-        <label for="input-label">Header Label</label>
-        <input id="input-label" type="text" placeholder="e.g. Biology — Period 3" />
-      </div>
-
-      <div>
-        <p class="theme-label">Theme Color</p>
-        <div class="theme-grid">
-          <button class="theme-btn" data-theme="ocean">
-            <div class="theme-swatch swatch-ocean"></div>
-            <span>Ocean</span>
-          </button>
-          <button class="theme-btn" data-theme="forest">
-            <div class="theme-swatch swatch-forest"></div>
-            <span>Forest</span>
-          </button>
-          <button class="theme-btn" data-theme="sunset">
-            <div class="theme-swatch swatch-sunset"></div>
-            <span>Sunset</span>
-          </button>
-          <button class="theme-btn" data-theme="midnight">
-            <div class="theme-swatch swatch-midnight"></div>
-            <span>Midnight</span>
-          </button>
-          <button class="theme-btn" data-theme="rose">
-            <div class="theme-swatch swatch-rose"></div>
-            <span>Rose</span>
-          </button>
-          <button class="theme-btn" data-theme="slate">
-            <div class="theme-swatch swatch-slate"></div>
-            <span>Slate</span>
-          </button>
-        </div>
-      </div>
-
-      <p class="sidebar-hint">Changes save automatically</p>
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="brand"><i class="fa-solid fa-code"></i> Google E-X</div>
     </div>
-  </div>
 
-  <!-- Main content -->
-  <div id="main">
-    <header>
-      <div class="header-left">
-        <button class="icon-btn" id="open-btn" title="Open settings">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
-        </button>
-        <span id="page-heading">Welcome Back</span>
-      </div>
-      <a id="header-link" href="https://classroom.google.com/h" target="_blank" rel="noopener noreferrer" class="open-link">
-        Open Full Classroom
-        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-      </a>
-    </header>
-
-    <main>
-      <div class="iframe-wrap">
-        <iframe
-          src="https://classroom.google.com/h"
-          sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
-          title="Google Classroom"
-        ></iframe>
-        <div class="fallback">
-          <div class="fallback-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          </div>
-          <h2>Connect to Classroom</h2>
-          <p>Google protects Classroom for your security. To access your courses, assignments, and grades, please open it directly in a secure tab.</p>
-          <a href="https://classroom.google.com/h" target="_blank" rel="noopener noreferrer" class="cta">
-            Open Google Classroom
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-          </a>
+    <!-- Área Principal -->
+    <div class="content-area" id="mainContent">
+        
+        <!-- === NOVA BARRA DE ESTATÍSTICAS === -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <i class="fa-solid fa-star"></i> Nível: <span id="statLevel">1</span>
+            </div>
+            <div class="stat-item">
+                <i class="fa-solid fa-bolt"></i> XP: <span id="statXp">0</span> / <span id="statNextXp">100</span>
+            </div>
+            <div class="stat-item">
+                <i class="fa-solid fa-coins"></i> Moedas: <span id="statCoins">0</span> <span style="font-size:0.7em;color:var(--text-muted);">GC</span>
+            </div>
+            <div class="stat-item timer-pulse" style="font-size: 0.8rem;">
+                <i class="fa-solid fa-clock"></i> Gerando +1 XP/Moeda...
+            </div>
         </div>
-      </div>
-    </main>
-  </div>
 
-  <script>
-    const $ = id => document.getElementById(id);
+        <div class="iframe-container">
+            <iframe src="https://www.google.com/webhp?igu=1" title="Pesquisa Google Personalizada"></iframe>
+        </div>
+    </div>
 
-    // ── State ──────────────────────────────────────────────
-    const defaults = { title: "My Classroom", label: "Welcome Back", theme: "slate" };
+    <!-- Botão Flutuante -->
+    <button class="fab-btn" id="fabBtn" onclick="toggleSidebar()">
+        <i class="fa-solid fa-layer-group"></i>
+    </button>
 
-    function load(key) {
-      return localStorage.getItem("portal-" + key) ?? defaults[key];
-    }
-    function save(key, val) {
-      localStorage.setItem("portal-" + key, val);
-    }
+    <!-- Barra Lateral -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-title"><i class="fa-solid fa-terminal"></i> Painel de Controle</div>
+            <button class="close-sidebar" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="sidebar-nav">
+            <button class="tab-btn active" onclick="openTab('notas', this)"><i class="fa-solid fa-pen-to-square"></i> Notas</button>
+            <button class="tab-btn" onclick="openTab('loja-wall', this)"><i class="fa-solid fa-image"></i> Wallpapers</button>
+            <button class="tab-btn" onclick="openTab('loja-titulos', this)"><i class="fa-solid fa-tag"></i> Títulos</button>
+            <button class="tab-btn" onclick="openTab('calc', this)"><i class="fa-solid fa-calculator"></i> Calc</button>
+            <button class="tab-btn" onclick="openTab('metas', this)"><i class="fa-solid fa-bullseye"></i> Metas & Nível</button>
+            <button class="tab-btn" onclick="openTab('chars', this)"><i class="fa-solid fa-language"></i> Símbolos</button>
+            <button class="tab-btn" onclick="openTab('foco', this)"><i class="fa-solid fa-stopwatch"></i> Foco</button>
+            <button class="tab-btn" onclick="openTab('devlog', this)"><i class="fa-solid fa-code-commit"></i> Dev Log</button>
+        </div>
 
-    let state = {
-      title: load("title"),
-      label: load("label"),
-      theme: load("theme"),
-    };
+        <div class="sidebar-content">
+            
+            <!-- ABA: Bloco de Notas -->
+            <div id="notas" class="tab-pane active">
+                <h3 style="margin-bottom:15px; font-size:1rem;">Bloco de Notas Rápido</h3>
+                <textarea class="notepad" id="notepad" placeholder="Digite suas anotações aqui... Elas serão salvas automaticamente no seu navegador."></textarea>
+            </div>
 
-    // ── Apply state ────────────────────────────────────────
-    function applyTitle(val) {
-      document.title = val || "Classroom Portal";
-    }
-    function applyLabel(val) {
-      $("page-heading").textContent = val || defaults.label;
-    }
-    function applyTheme(val) {
-      document.body.className = "theme-" + val;
-      document.querySelectorAll(".theme-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.theme === val);
-      });
-    }
+            <!-- ABA: Loja Wallpapers -->
+            <div id="loja-wall" class="tab-pane">
+                <h3 style="margin-bottom:15px; font-size:1rem;">Loja de Estilos Visuais</h3>
+                <div class="store-grid">
+                    <div class="store-card">
+                        <div class="store-info">
+                            <h4>Borda: Cyberpunk Neon</h4>
+                            <p>Borda animada magenta e cyan.</p>
+                        </div>
+                        <button class="btn-buy" onclick="comprarItem(500)">500 <i class="fa-solid fa-coins"></i></button>
+                    </div>
+                    <div class="store-card">
+                        <div class="store-info">
+                            <h4>Borda: Matriz Cósmica</h4>
+                            <p>Efeito de estrelas nas bordas.</p>
+                        </div>
+                        <button class="btn-buy" onclick="comprarItem(800)">800 <i class="fa-solid fa-coins"></i></button>
+                    </div>
+                    <div class="store-card">
+                        <div class="store-info">
+                            <h4>Wall: Hacker Room</h4>
+                            <p>Fundo de tela animado em pixel art.</p>
+                        </div>
+                        <button class="btn-buy" onclick="comprarItem(1200)">1200 <i class="fa-solid fa-coins"></i></button>
+                    </div>
+                </div>
+            </div>
 
-    function applyAll() {
-      applyTitle(state.title);
-      applyLabel(state.label);
-      applyTheme(state.theme);
-      $("input-title").value = state.title;
-      $("input-label").value = state.label;
-    }
+            <!-- ABA: Loja Títulos -->
+            <div id="loja-titulos" class="tab-pane">
+                <h3 style="margin-bottom:15px; font-size:1rem;">Loja de Títulos de Perfil</h3>
+                <div class="store-grid">
+                    <div class="store-card">
+                        <div class="store-info">
+                            <h4 style="color: var(--primary);">[ Aprendiz Geek ]</h4>
+                            <p>Título verde fluorescente.</p>
+                        </div>
+                        <button class="btn-buy" onclick="showMsg('Título Equipado!')">Equipar</button>
+                    </div>
+                    <div class="store-card">
+                        <div class="store-info">
+                            <h4 style="color: var(--secondary);">[ Caçador de Códigos ]</h4>
+                            <p>Título rosa neon.</p>
+                        </div>
+                        <button class="btn-buy" onclick="comprarItem(300)">300 <i class="fa-solid fa-coins"></i></button>
+                    </div>
+                    <div class="store-card">
+                        <div class="store-info">
+                            <h4 style="color: #ffd700; text-shadow: 0 0 5px #ffd700;">[ Lenda do Hub ]</h4>
+                            <p>Título Dourado Brilhante (Raro).</p>
+                        </div>
+                        <button class="btn-buy" onclick="comprarItem(9999)">9999 <i class="fa-solid fa-coins"></i></button>
+                    </div>
+                </div>
+            </div>
 
-    applyAll();
+            <!-- ABA: Calculadora -->
+            <div id="calc" class="tab-pane">
+                <h3 style="margin-bottom:15px; font-size:1rem;">Calculadora Geek</h3>
+                <div class="calc-display" id="calcDisplay">0</div>
+                <div class="calc-grid">
+                    <button class="calc-btn clear" onclick="calcAction('C')">C</button>
+                    <button class="calc-btn op" onclick="calcAction('/')">/</button>
+                    <button class="calc-btn op" onclick="calcAction('*')">x</button>
+                    <button class="calc-btn op" onclick="calcAction('back')"><i class="fa-solid fa-delete-left"></i></button>
+                    
+                    <button class="calc-btn" onclick="calcAction('7')">7</button>
+                    <button class="calc-btn" onclick="calcAction('8')">8</button>
+                    <button class="calc-btn" onclick="calcAction('9')">9</button>
+                    <button class="calc-btn op" onclick="calcAction('-')">-</button>
+                    
+                    <button class="calc-btn" onclick="calcAction('4')">4</button>
+                    <button class="calc-btn" onclick="calcAction('5')">5</button>
+                    <button class="calc-btn" onclick="calcAction('6')">6</button>
+                    <button class="calc-btn op" onclick="calcAction('+')">+</button>
+                    
+                    <button class="calc-btn" onclick="calcAction('1')">1</button>
+                    <button class="calc-btn" onclick="calcAction('2')">2</button>
+                    <button class="calc-btn" onclick="calcAction('3')">3</button>
+                    <button class="calc-btn eq" style="grid-row: span 2;" onclick="calcAction('=')">=</button>
+                    
+                    <button class="calc-btn" style="grid-column: span 2;" onclick="calcAction('0')">0</button>
+                    <button class="calc-btn" onclick="calcAction('.')">.</button>
+                </div>
+            </div>
 
-    // ── Inputs ─────────────────────────────────────────────
-    $("input-title").addEventListener("input", e => {
-      state.title = e.target.value;
-      save("title", state.title);
-      applyTitle(state.title);
-    });
+            <!-- ABA: Metas Diárias e Progresso -->
+            <div id="metas" class="tab-pane">
+                <div class="progress-box">
+                    <h3>Sua Jornada</h3>
+                    <p style="color:var(--text-muted); font-size:0.85rem; margin-top:5px;">
+                        Nível Atual: <strong id="sidebarLevelName" style="color: var(--accent);">Lv. 1</strong>
+                    </p>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="sidebarXpFill" style="width: 0%;"></div>
+                    </div>
+                    <p style="font-size: 0.8rem;" id="sidebarXpText">0 / 100 XP para o próximo nível</p>
+                </div>
 
-    $("input-label").addEventListener("input", e => {
-      state.label = e.target.value;
-      save("label", state.label);
-      applyLabel(state.label);
-    });
+                <div class="progress-box" style="margin-top: 15px;">
+                    <h3>Meta Diária de Pesquisa</h3>
+                    <p style="color:var(--text-muted); font-size:0.85rem; margin-top:5px;">Registre pesquisas para bônus de moedas!</p>
+                    
+                    <div style="font-size: 2rem; font-weight: bold; color: var(--accent); margin: 10px 0;" id="searchCountDisplay">
+                        0 / 10
+                    </div>
 
-    document.querySelectorAll(".theme-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.theme = btn.dataset.theme;
-        save("theme", state.theme);
-        applyTheme(state.theme);
-      });
-    });
+                    <div class="progress-bar-bg" style="height: 6px;">
+                        <div class="progress-bar-fill" id="searchBarFill" style="width: 0%; background: var(--secondary);"></div>
+                    </div>
 
-    // ── Sidebar toggle ─────────────────────────────────────
-    $("open-btn").addEventListener("click", () => {
-      $("sidebar").classList.add("open");
-    });
-    $("close-btn").addEventListener("click", () => {
-      $("sidebar").classList.remove("open");
-    });
-  </script>
+                    <button class="btn-action" onclick="incrementGoal()">
+                        <i class="fa-solid fa-magnifying-glass"></i> Registrar Pesquisa (+50 Moedas)
+                    </button>
+                </div>
+            </div>
+
+            <!-- ABA: Caracteres Úteis -->
+            <div id="chars" class="tab-pane">
+                <h3 style="margin-bottom:15px; font-size:1rem;">Caracteres e Símbolos Rápidos</h3>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 15px;">Clique para copiar.</p>
+                
+                <div class="char-grid">
+                    <!-- Símbolos Matemáticos e Diversos -->
+                    <button class="char-btn" onclick="copyChar('★')">★</button>
+                    <button class="char-btn" onclick="copyChar('♥')">♥</button>
+                    <button class="char-btn" onclick="copyChar('✓')">✓</button>
+                    <button class="char-btn" onclick="copyChar('Ω')">Ω</button>
+                    <button class="char-btn" onclick="copyChar('π')">π</button>
+                    <button class="char-btn" onclick="copyChar('∞')">∞</button>
+                    <button class="char-btn" onclick="copyChar('≈')">≈</button>
+                    <button class="char-btn" onclick="copyChar('≠')">≠</button>
+                    <button class="char-btn" onclick="copyChar('∑')">∑</button>
+                    <button class="char-btn" onclick="copyChar('∆')">∆</button>
+                    <button class="char-btn" onclick="copyChar('©')">©</button>
+                    <button class="char-btn" onclick="copyChar('®')">®</button>
+                    <button class="char-btn" onclick="copyChar('™')">™</button>
+                    <button class="char-btn" onclick="copyChar('℃')">℃</button>
+                    <button class="char-btn" onclick="copyChar('➔')">➔</button>
+                </div>
+            </div>
+
+            <!-- ABA: Foco (Pomodoro) -->
+            <div id="foco" class="tab-pane">
+                <div class="progress-box" style="padding: 40px 20px;">
+                    <h3>Modo Foco (Pomodoro)</h3>
+                    <div id="timerDisplay" style="font-size: 4rem; font-weight: bold; font-family: 'Fira Code', monospace; color: var(--primary); text-shadow: 0 0 15px var(--primary-glow); margin: 20px 0;">
+                        25:00
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-action" style="background:var(--primary); color:#000;" onclick="startTimer()">Iniciar</button>
+                        <button class="btn-action" style="background:transparent; border-color:var(--text-muted); color:var(--text-main);" onclick="resetTimer()">Resetar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA: Dev Log -->
+            <div id="devlog" class="tab-pane">
+                <h3 style="margin-bottom:15px; font-size:1rem; color: var(--accent);"><i class="fa-solid fa-timeline"></i> Histórico de Versões</h3>
+                
+                <div class="log-item">
+                    <div class="log-version">v1.4 <span class="log-date">Hoje</span></div>
+                    <div class="log-desc">
+                        - Adicionada <strong>Barra de Estatísticas</strong> visível no topo do Iframe.<br>
+                        - Implementado sistema de <strong>geração passiva</strong> (ganhe +1 Moeda e +1 XP a cada 5 segundos de permanência).<br>
+                        - O painel de Metas agora reflete o nível real do usuário. Funcionalidade de nível dinâmico ativada.
+                    </div>
+                </div>
+
+                <div class="log-item" style="border-left-color: var(--primary);">
+                    <div class="log-version" style="color: var(--primary);">v1.3 <span class="log-date">Anterior</span></div>
+                    <div class="log-desc">
+                        - Projeto renomeado oficialmente para <strong>Google E-X</strong>.<br>
+                        - Adicionada aba de Dev Log para documentar o histórico de desenvolvimento.
+                    </div>
+                </div>
+
+                <div class="log-item" style="border-left-color: var(--secondary);">
+                    <div class="log-version" style="color: var(--secondary);">v1.2 <span class="log-date">Anterior</span></div>
+                    <div class="log-desc">
+                        - Criação do Botão Flutuante (FAB) com animação Neon Pulse.<br>
+                        - Adição da Sidebar em Glassmorphism e suas ferramentas (Bloco de Notas, Calculadora, etc).
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Div para exibir mensagens na tela (Toast) -->
+    <div class="notification" id="toastMsg">Mensagem!</div>
+
+    <script>
+        // === 1. LÓGICA DE MENSAGENS TOAST ===
+        function showMsg(text) {
+            const toast = document.getElementById('toastMsg');
+            toast.innerText = text;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // === 2. SISTEMA DE GAMIFICAÇÃO (MOEDAS, XP E NÍVEL) ===
+        // Carrega dados salvos ou cria novos começando no Nível 1 com 0 moedas
+        let userStats = JSON.parse(localStorage.getItem('geekieStats')) || {
+            level: 1,
+            xp: 0,
+            coins: 0
+        };
+
+        // Função para calcular quanto de XP precisa para o próximo nível (Nível atual * 100)
+        function getNextLevelXp() {
+            return userStats.level * 100;
+        }
+
+        // Atualiza os textos na tela
+        function updateStatsUI() {
+            // Atualiza a barra de status do topo
+            document.getElementById('statLevel').innerText = userStats.level;
+            document.getElementById('statXp').innerText = userStats.xp;
+            document.getElementById('statNextXp').innerText = getNextLevelXp();
+            document.getElementById('statCoins').innerText = userStats.coins;
+
+            // Atualiza o painel lateral de Metas
+            document.getElementById('sidebarLevelName').innerText = `Lv. ${userStats.level}`;
+            document.getElementById('sidebarXpText').innerText = `${userStats.xp} / ${getNextLevelXp()} XP para o próximo nível`;
+            
+            // Calcula a porcentagem para encher a barrinha
+            let xpPercent = (userStats.xp / getNextLevelXp()) * 100;
+            document.getElementById('sidebarXpFill').style.width = `${xpPercent}%`;
+
+            // Salva no navegador do usuário
+            localStorage.setItem('geekieStats', JSON.stringify(userStats));
+        }
+
+        // Sistema Passivo: A cada 5 segundos (5000ms), ganha +1 moeda e +1 XP
+        setInterval(() => {
+            userStats.coins += 1;
+            userStats.xp += 1;
+
+            // Verifica se tem XP suficiente para subir de nível
+            if (userStats.xp >= getNextLevelXp()) {
+                userStats.xp = 0; // zera o xp
+                userStats.level += 1; // sobe de nível
+                showMsg(`🎉 Parabéns! Você subiu para o Nível ${userStats.level}!`);
+            }
+
+            updateStatsUI();
+        }, 5000);
+
+        // Atualiza a interface logo ao abrir a página
+        updateStatsUI();
+
+        // Lógica de Compra nas lojinhas
+        function comprarItem(preco) {
+            if(userStats.coins >= preco) {
+                userStats.coins -= preco;
+                updateStatsUI();
+                showMsg("Item Comprado com sucesso!");
+            } else {
+                showMsg(`Você precisa de mais ${preco - userStats.coins} moedas!`);
+            }
+        }
+
+
+        // === 3. LÓGICA DA SIDEBAR E ABAS ===
+        const sidebar = document.getElementById('sidebar');
+        const fabBtn = document.getElementById('fabBtn');
+        let isSidebarOpen = false;
+
+        function toggleSidebar() {
+            isSidebarOpen = !isSidebarOpen;
+            if (isSidebarOpen) {
+                sidebar.classList.add('open');
+                fabBtn.style.transform = 'scale(0)'; 
+            } else {
+                sidebar.classList.remove('open');
+                fabBtn.style.transform = 'scale(1)'; 
+            }
+        }
+
+        function openTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+            btnElement.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+
+        // === 4. LÓGICA DO BLOCO DE NOTAS (Salva Localmente) ===
+        const notepad = document.getElementById('notepad');
+        if(localStorage.getItem('geekieNotes')) {
+            notepad.value = localStorage.getItem('geekieNotes');
+        }
+        notepad.addEventListener('input', () => {
+            localStorage.setItem('geekieNotes', notepad.value);
+        });
+
+
+        // === 5. LÓGICA DOS CARACTERES ÚTEIS ===
+        function copyChar(char) {
+            const tempInput = document.createElement("input");
+            tempInput.value = char;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            showMsg(`Símbolo ${char} copiado!`);
+        }
+
+
+        // === 6. LÓGICA DA CALCULADORA ===
+        let calcVal = "0";
+        const calcDisplay = document.getElementById('calcDisplay');
+
+        function calcAction(val) {
+            if (val === 'C') {
+                calcVal = "0";
+            } else if (val === 'back') {
+                calcVal = calcVal.length > 1 ? calcVal.slice(0, -1) : "0";
+            } else if (val === '=') {
+                try {
+                    calcVal = eval(calcVal).toString();
+                } catch(e) {
+                    calcVal = "Erro";
+                }
+            } else {
+                if (calcVal === "0" || calcVal === "Erro") {
+                    calcVal = val;
+                } else {
+                    calcVal += val;
+                }
+            }
+            calcDisplay.innerText = calcVal;
+        }
+
+
+        // === 7. LÓGICA DA META DIÁRIA (Agora dá moedas de verdade) ===
+        let searchCount = localStorage.getItem('geekieSearchCount') ? parseInt(localStorage.getItem('geekieSearchCount')) : 0;
+        const maxDaily = 10;
+        
+        function updateGoalUI() {
+            document.getElementById('searchCountDisplay').innerText = `${searchCount} / ${maxDaily}`;
+            let percent = (searchCount / maxDaily) * 100;
+            if (percent > 100) percent = 100;
+            document.getElementById('searchBarFill').style.width = `${percent}%`;
+        }
+        
+        function incrementGoal() {
+            if(searchCount < maxDaily) {
+                searchCount++;
+                localStorage.setItem('geekieSearchCount', searchCount);
+                updateGoalUI();
+                
+                // Dá um bônus por registrar a pesquisa!
+                userStats.coins += 50; 
+                userStats.xp += 20;
+                updateStatsUI();
+                showMsg("+50 Moedas e +20 XP pela pesquisa!");
+
+                if(searchCount === maxDaily) {
+                    setTimeout(() => showMsg("Meta Diária Alcançada! Volte amanhã."), 2000);
+                }
+            } else {
+                showMsg("Você já atingiu a meta de hoje!");
+            }
+        }
+        updateGoalUI(); 
+
+
+        // === 8. LÓGICA DO POMODORO (Modo Foco) ===
+        let timerInterval;
+        let timeLeft = 25 * 60; 
+        let isTimerRunning = false;
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timerDisplay').innerText = formatTime(timeLeft);
+        }
+
+        function startTimer() {
+            if (isTimerRunning) return;
+            isTimerRunning = true;
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timerInterval);
+                    isTimerRunning = false;
+                    
+                    // Recompensa pelo Foco
+                    userStats.coins += 300;
+                    userStats.xp += 200;
+                    updateStatsUI();
+                    showMsg("Foco concluído! +300 Moedas e +200 XP ganhos.");
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timeLeft = 25 * 60;
+            updateTimerDisplay();
+        }
+
+    </script>
 </body>
 </html>
